@@ -2,18 +2,23 @@ import streamlit as st
 from PIL import Image
 import base64
 import io
-import os
 import json
-from dotenv import load_dotenv
 from openai import OpenAI
 from pdf2image import convert_from_bytes
-
-load_dotenv()
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 st.set_page_config(page_title="Interior Diagram Analyzer", layout="wide")
 
 st.title("🏠 Interior Diagram Analyzer")
+
+# 🔑 Sidebar for API Key
+st.sidebar.header("🔑 Configuration")
+api_key = st.sidebar.text_input("Enter OpenAI API Key", type="password")
+
+if not api_key:
+    st.warning("Please enter your OpenAI API key in the sidebar to continue.")
+    st.stop()
+
+client = OpenAI(api_key=api_key)
 
 uploaded_file = st.file_uploader("Upload Image or PDF", type=["png", "jpg", "jpeg", "pdf"])
 
@@ -86,7 +91,7 @@ if uploaded_file:
         st.image(image, use_container_width=True)
 
     with col2:
-        st.subheader("Extracted Data")
+        st.subheader("📊 Extracted Data")
 
         with st.spinner("Analyzing..."):
             result = analyze_image(image)
@@ -94,5 +99,5 @@ if uploaded_file:
         try:
             data = json.loads(result)
             st.dataframe(data)
-        except:
+        except Exception:
             st.code(result)
